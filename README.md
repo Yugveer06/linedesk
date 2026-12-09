@@ -100,7 +100,7 @@ Linedesk does two things, and tries to do them very well:
 - **Push notifications and emails** for new calls, urgent ones first, on desktop and phone.
 - **Contacts** with call history, CSV import, merging of duplicates and blocking of spam callers.
 - **Team:** invite people, assign calls, see who is handling what. Agencies can run workspaces for their clients from one partner team.
-- **Your business tools:** every finished call goes to HubSpot or a Slack channel, or anywhere through Zapier. Jobber is coming soon.
+- **Your business tools:** every finished call goes to HubSpot, Shopify, Zoho CRM or a Slack channel, or anywhere through Zapier. Shopify also helps during the call with orders, products and returns. Jobber is coming soon.
 
 **For developers**
 
@@ -204,7 +204,7 @@ Your own test data in every local stack and worktree: `pnpm db:seed -- --user <y
 | [`apps/agent`](apps/agent)                        | The voice assistant (LiveKit Agents) and a call simulator                                                                 |
 | [`apps/ios-native`](apps/ios-native), [`apps/android-native`](apps/android-native) | The native phone apps (SwiftUI, Jetpack Compose), in public beta |
 | [`packages/`](packages)                           | Database schema, actions, sync, telephony, calendar, billing and CRM adapters, translations                               |
-| [`integrations/`](integrations)                   | The HubSpot, Slack and Zapier apps, and the Jobber app (coming soon)                                                      |
+| [`integrations/`](integrations)                   | The HubSpot, Slack, Shopify, Zoho CRM and Zapier apps, and the Jobber app (coming soon)                                    |
 | [`prototypes/inbox-html/`](prototypes/inbox-html) | The reference design as a single-file clickable prototype. Run: `cd prototypes/inbox-html && python3 -m http.server 4173` |
 | [`docs/`](docs/README.md)                         | Architecture, API, self-hosting, design principles and more                                                               |
 
