@@ -5,7 +5,7 @@ Integrations use the same write path as the app: every change is an action, `POS
 - **Description:** `GET /v1/openapi.json` (OpenAPI 3.1, no sign-in needed). It is generated from the action registry (`packages/actions/src/openapi.ts`): an action is listed when its definition has `public: true`, with its Zod input as the request schema. Agent, team, settings and admin actions are never public.
 - **Auth:** `Authorization: Bearer ld_…`, a workspace API key (Integrations › API keys). A key a server admin made while signed in as a member (support access) is listed there as "Created by {admin} during support access". It works like any other key, and every command it runs names that admin in the audit log (docs/architecture.md, Impersonation). The key acts in its workspace with its role, and runs only the public actions: any other action answers 403, also for an admin key, so a leaked key cannot change the carrier, numbers, transfer number, webhooks or calendars (`run-action.ts`). Read sync (`GET /v1/shape/<table>`, the browser's whole tables with assistant prompts, numbers, calendar connections and webhook URLs) answers 403 to every key; keys read through the MCP read tools.
 - **Retries:** send an `idempotency-key` header on writes; a retry with the same key returns the first result instead of acting twice. The key is yours alone, and for one input: the same key with other input, or from someone else, is refused with 409. Fields that hold a secret (a PIN, a password) are not compared.
-- **Results:** `200 { ok: true, rows, data? }`; refusals are `{ ok: false, error }` with 401 (key), 403 (permission), 404 (unknown action), 409 (refused, e.g. unknown call), 422 (input), 429 (rate limit, see `retry-after`).
+- **Results:** `200 { ok: true, rows, data? }`; refusals are `{ ok: false, error }` with 401 (key), 403 (permission), 404 (unknown action), 409 (refused, e.g. unknown call), 413 (body too large), 422 (input), 429 (rate limit, see `retry-after`).
 
 ```sh
 curl -X POST "$LINEDESK_URL/v1/actions/call.markDone" \
@@ -14,6 +14,12 @@ curl -X POST "$LINEDESK_URL/v1/actions/call.markDone" \
 ```
 
 To publish another action, add `public: true` to its `defineAction` and make sure an API key's role may run it. An action that deletes, cancels, moves, blocks or files as spam something people rely on also gets `destructive: true` (see MCP).
+
+## Limits
+
+- **Requests:** 300 a minute for each API key, across every endpoint the key reaches (`API_KEY_REQUESTS_PER_MINUTE`, `apps/api/src/api-keys.ts`). Above it: 429 with `retry-after: 60`.
+- **Action bodies:** 4 MB for every action (`ACTION_BODY_MAX_BYTES`, `apps/api/src/app.ts`), 10 MB for `voice.clone` (a recording; `CLONE_BODY_MAX_BYTES`, `packages/actions/src/voices.ts`), and 5 MB for `feedback.send` (`FEEDBACK_BODY_MAX_BYTES`). Above the limit: 413.
+- **MCP:** a request body of at most 256 KB (`MCP_MAX_BODY_BYTES`); one API key can have 4 requests in flight (`MCP_CONCURRENT_PER_KEY`), and a fifth gets 429 with `retry-after: 1` (`apps/api/src/mcp.ts`).
 
 ## MCP
 
